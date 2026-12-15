@@ -3,6 +3,10 @@
 An **Export** button sits immediately left of claude.ai's **Share** button on `/chat/<uuid>` pages. Clicking it
 downloads the conversation as `<conversation name>.md`.
 
+Export attaches to the conversation's own Share button, the one inside the toolbar's actions group
+(`ACTIONS_GROUP_SELECTOR`). Share buttons elsewhere on the page are ignored; when the page has Share buttons but none
+inside an actions group, that is logged once at debug level.
+
 ## Data source
 
 The export reads claude.ai's private conversation endpoint rather than scraping the DOM, since the page virtualizes

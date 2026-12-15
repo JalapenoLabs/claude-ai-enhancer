@@ -1,8 +1,8 @@
 # Architecture
 
 Claude.ai Enhancer is a Manifest V3 Chrome extension written in TypeScript. It consists of a single content script
-and stylesheet that run on `https://claude.ai/*`, providing Markdown export (`docs/export.md`) and bulk archive and
-delete (`docs/bulk-actions.md`).
+and stylesheet that run on `https://claude.ai/*`, providing Markdown export (`docs/export.md`), bulk archive and
+delete (`docs/bulk-actions.md`), and a usage meter in the sidebar (`docs/usage-meter.md`).
 
 ## Source layout
 
@@ -10,6 +10,7 @@ delete (`docs/bulk-actions.md`).
   (`routes/`), and response types.
 - `src/export/`: the pure Markdown renderer and the download flow.
 - `src/bulk/`: the per-kind lookup table of bulk actions and the batch runner, free of DOM concerns.
+- `src/usage/`: the table of usage windows the meter shows, and their reading and wording, free of DOM concerns.
 - `src/content/`: everything that touches claude.ai's DOM, started from `index.ts`.
 
 ## Build
@@ -26,6 +27,8 @@ delete (`docs/bulk-actions.md`).
 - TypeScript is held at 6.0.x: typescript-eslint does not yet support TypeScript 7, and Yarn's TypeScript compat
   patch fails to install 7.0.
 - `yarn typecheck`, `yarn lint`, `yarn test` (Vitest), `yarn build`.
+- Tests run in Node. Tests of code that touches the page opt into happy-dom with a
+  `// @vitest-environment happy-dom` comment at the top of the file.
 
 ## Permissions
 

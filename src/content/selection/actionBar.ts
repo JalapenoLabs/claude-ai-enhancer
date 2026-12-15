@@ -92,7 +92,7 @@ function render() {
     })
     bar.replaceChildren(
       message,
-      createButton(t('selection.reload'), () => location.reload()),
+      createButton(t('common.reload'), () => location.reload()),
       createButton(t('selection.back'), () => setPhase({ name: 'choosing' })),
     )
   }

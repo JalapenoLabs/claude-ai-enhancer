@@ -24,3 +24,12 @@ export const DOM_PREFIX = 'claude-ai-enhancer'
 
 // Parallel requests per bulk action: fast for large selections without hammering the API.
 export const BULK_ACTION_CONCURRENCY = 4
+
+// The account button at the foot of the sidebar, and the tray around its row. The tray is an item in the sidebar's
+// column, so the usage meter goes just before it; the row inside is horizontal and has no room for it.
+export const USER_MENU_SELECTOR = '[data-testid="user-menu-button"]'
+export const SIDEBAR_BOTTOM_TRAY_SELECTOR = '.df-bottom-tray'
+export const USAGE_METER_TEST_ID = 'claude-ai-enhancer-usage'
+
+// How often the usage meter re-reads usage while its tab is visible.
+export const USAGE_REFRESH_MS = 60_000

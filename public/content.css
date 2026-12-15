@@ -10,14 +10,12 @@
   background: hsl(var(--_brand-clay, 15 63% 60%) / 16%);
 }
 
-.claude-ai-enhancer-select-toggle::after {
-  content: attr(aria-label);
+/* Tooltips, drawn in inverted theme colors. The rules after this one set each tooltip's text and placement. */
+.claude-ai-enhancer-select-toggle::after,
+.claude-ai-enhancer-usage-row[data-tooltip]::after {
   position: absolute;
-  top: calc(100% + 6px);
-  left: 50%;
   z-index: 50;
   padding: 5px 9px;
-  transform: translateX(-50%);
   border-radius: 6px;
   background: var(--cds-text-primary, #f0efec);
   color: var(--cds-surface-0, #0b0b0b);
@@ -27,6 +25,13 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity 120ms ease-out;
+}
+
+.claude-ai-enhancer-select-toggle::after {
+  content: attr(aria-label);
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .claude-ai-enhancer-select-toggle:hover::after,
@@ -104,4 +109,111 @@
 
 .claude-ai-enhancer-action-bar button[data-variant="danger"]:hover {
   background: #b83232;
+}
+
+/*
+ * The usage meter at the foot of the sidebar: one thin bar per window, coloured by health.
+ * Its tooltips open upward and left-aligned, since nothing sits below the sidebar's foot.
+ */
+.claude-ai-enhancer-usage {
+  /* The sidebar's own width decides whether the bars fit; width: 100% keeps that width definite. */
+  container-type: inline-size;
+  width: 100%;
+  /* An item of the sidebar's column: the conversation list above it gives up height first. */
+  flex-shrink: 0;
+}
+
+.claude-ai-enhancer-usage-content {
+  display: grid;
+  gap: 6px;
+  /* 20px sides line up with the sidebar's section labels and the account avatar. */
+  padding: 8px 20px;
+  color: color-mix(in srgb, var(--cds-text-primary, #f0efec) 65%, transparent);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* Collapsed to its icon rail, the sidebar has no room for the bars. */
+@container (max-width: 140px) {
+  .claude-ai-enhancer-usage-content {
+    display: none;
+  }
+}
+
+.claude-ai-enhancer-usage-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5ch minmax(0, 1fr) 4.5ch;
+  align-items: center;
+  gap: 8px;
+}
+
+.claude-ai-enhancer-usage-row[hidden],
+.claude-ai-enhancer-usage-failure[hidden] {
+  display: none;
+}
+
+.claude-ai-enhancer-usage-track {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.claude-ai-enhancer-usage-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #3f9d5a;
+  transition: width 300ms ease-out, background-color 300ms ease-out;
+}
+
+.claude-ai-enhancer-usage-row[data-level="warning"] .claude-ai-enhancer-usage-fill {
+  background: #d9a400;
+}
+
+.claude-ai-enhancer-usage-row[data-level="danger"] .claude-ai-enhancer-usage-fill {
+  background: #d03b3b;
+}
+
+.claude-ai-enhancer-usage-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.claude-ai-enhancer-usage-row[data-tooltip]::after {
+  content: attr(data-tooltip);
+  bottom: calc(100% + 6px);
+  left: 0;
+}
+
+.claude-ai-enhancer-usage-row[data-tooltip]:hover::after {
+  opacity: 1;
+}
+
+.claude-ai-enhancer-usage-failure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.claude-ai-enhancer-usage-failure button {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cds-text-primary, #f0efec);
+  font: inherit;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+.claude-ai-enhancer-usage-failure button:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.claude-ai-enhancer-usage-failure button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }

@@ -19,28 +19,32 @@ const DOWNLOAD_ICON = `
   <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" />
 </svg>`
 
+let hasLoggedShareOutsideGroup = false
+
 /**
- * Places an Export button immediately left of claude.ai's Share button. Safe to call on
- * every DOM mutation: it does nothing when the Share button is absent or Export already exists.
+ * Places an Export button immediately left of the conversation's Share button. Safe to call on
+ * every DOM mutation: it does nothing when that Share button is absent or Export already exists.
  */
 export function ensureExportButton(): void {
-  const shareButton = document.querySelector<HTMLButtonElement>(SHARE_BUTTON_SELECTOR)
+  if (document.querySelector(`${ACTIONS_GROUP_SELECTOR} [data-testid="${EXPORT_BUTTON_TEST_ID}"]`)) {
+    return
+  }
+
+  // Only the conversation's own Share button sits in the toolbar's actions group. Other Share
+  // buttons on the page, such as an open artifact's, are left alone.
+  const shareButton = document.querySelector<HTMLButtonElement>(`${ACTIONS_GROUP_SELECTOR} ${SHARE_BUTTON_SELECTOR}`)
   if (!shareButton) {
+    // A Share button with no actions group around it is either someone else's or a sign claude.ai renamed the
+    // group. Logged once at debug level, since this runs on every DOM mutation.
+    if (!hasLoggedShareOutsideGroup && document.querySelector(SHARE_BUTTON_SELECTOR)) {
+      hasLoggedShareOutsideGroup = true
+      console.debug('[claude-ai-enhancer] Share button found outside any actions group, not adding Export')
+    }
     return
   }
 
   // Share is wrapped in a few spans; the Export button becomes a sibling of the outermost one.
-  const shareSlot = shareButton.closest(`${ACTIONS_GROUP_SELECTOR} > *`)
-  if (!shareSlot?.parentElement) {
-    console.warn('[claude-ai-enhancer] Share button found outside its actions group, not adding Export')
-    return
-  }
-
-  if (shareSlot.parentElement.querySelector(`[data-testid="${EXPORT_BUTTON_TEST_ID}"]`)) {
-    return
-  }
-
-  shareSlot.before(createExportButton(shareButton))
+  shareButton.closest(`${ACTIONS_GROUP_SELECTOR} > *`)?.before(createExportButton(shareButton))
   console.debug('[claude-ai-enhancer] Export button added')
 }
 

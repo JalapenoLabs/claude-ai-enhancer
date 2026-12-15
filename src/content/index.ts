@@ -2,6 +2,7 @@
 import { ensureExportButton } from './exportButton'
 import { installActionBar } from './selection/actionBar'
 import { ensureSelectionDom, installSelectionMode } from './selection/selectionMode'
+import { ensureUsageMeter, installUsageMeter } from './usageMeter'
 
 // claude.ai renders its UI after load and re-renders it on every in-app navigation, so the
 // extension's additions are (re)attached whenever the DOM changes. Checks are batched to one
@@ -11,6 +12,7 @@ let isCheckScheduled = false
 function ensureInjectedUi() {
   ensureExportButton()
   ensureSelectionDom()
+  ensureUsageMeter()
 }
 
 const observer = new MutationObserver(() => {
@@ -27,5 +29,6 @@ const observer = new MutationObserver(() => {
 
 installSelectionMode()
 installActionBar()
+installUsageMeter()
 observer.observe(document.body, { childList: true, subtree: true })
 ensureInjectedUi()

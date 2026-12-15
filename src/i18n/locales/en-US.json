@@ -1,4 +1,7 @@
 {
+  "common": {
+    "reload": "Reload"
+  },
   "exportButton": {
     "label": "Export",
     "tooltip": "Download this conversation as Markdown",
@@ -45,7 +48,19 @@
     "deleting_one": "Deleting {{count}} conversation…",
     "deleting_other": "Deleting {{count}} conversations…",
     "partialFailure_one": "{{succeeded}} done. {{count}} failed and is still selected.",
-    "partialFailure_other": "{{succeeded}} done. {{count}} failed and are still selected.",
-    "reload": "Reload"
+    "partialFailure_other": "{{succeeded}} done. {{count}} failed and are still selected."
+  },
+  "usage": {
+    "fiveHour": {
+      "label": "5h",
+      "name": "5-hour usage"
+    },
+    "sevenDay": {
+      "label": "7d",
+      "name": "7-day usage"
+    },
+    "meter": "Usage limits",
+    "resetsAt": "Resets {{weekday}} at {{time}}",
+    "failed": "Usage didn't load"
   }
 }
