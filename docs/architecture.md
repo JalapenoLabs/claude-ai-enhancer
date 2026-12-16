@@ -41,6 +41,13 @@ The extension depends on claude.ai markup through the selectors in `src/constant
 shapes through the patterns in `src/bulk/conversationKinds.ts`. When claude.ai changes either, those are the only
 places to update. Everything the extension adds to the DOM is prefixed `claude-ai-enhancer` (`DOM_PREFIX`).
 
+claude.ai serves two sidebar shells side by side, chosen per account and per app (Chat or Code): the older one with a
+bottom tray (`.df-bottom-tray`) and an app switcher (`.df-app-switch`), and a newer one whose sidebar ends in a plain
+`<footer>` and whose header holds a compact mode switcher (`[data-compact-mode-switcher]`). A selector whose markup
+differs between them lists both. The extension mirrors claude.ai's own buttons rather than styling its own
+(`createMirroredButton`), in either anatomy: the layered `cds-btn` (a background span and a content span) or the newer
+flat `shell-button` (icon and label straight inside).
+
 A `MutationObserver` on `document.body`, throttled to one check per animation frame, re-attaches injected UI
 because claude.ai re-renders its toolbar on every in-app navigation. Injection is idempotent, keyed by a
 `data-testid` on the injected element.

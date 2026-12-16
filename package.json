@@ -1,6 +1,6 @@
 {
   "name": "claude-ai-enhancer",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "packageManager": "yarn@4.17.0",

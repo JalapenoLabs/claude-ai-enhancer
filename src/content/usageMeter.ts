@@ -9,7 +9,7 @@ import { describeReset, getUsageLevel, readUsageWindow, usageWindows } from '../
 import { i18n, t } from '../i18n'
 import {
   DOM_PREFIX,
-  SIDEBAR_BOTTOM_TRAY_SELECTOR,
+  SIDEBAR_ACCOUNT_FOOTER_SELECTOR,
   USAGE_METER_TEST_ID,
   USAGE_REFRESH_MS,
   USER_MENU_SELECTOR,
@@ -46,7 +46,7 @@ meter.append(content)
 
 let state: MeterState = { name: 'idle' }
 let isRefreshing = false
-let hasWarnedMissingTray = false
+let hasWarnedMissingFooter = false
 
 /**
  * Keeps the meter current: every USAGE_REFRESH_MS while the tab is visible, and as soon as it
@@ -69,7 +69,7 @@ export function installUsageMeter(): void {
 }
 
 /**
- * Places the 5-hour and 7-day usage bars at the foot of the sidebar, just above the tray holding
+ * Places the 5-hour and 7-day usage bars at the foot of the sidebar, just above the footer holding
  * the account button. Safe to call on every DOM mutation: it does nothing while the meter is on screen.
  */
 export function ensureUsageMeter(): void {
@@ -86,22 +86,22 @@ export function ensureUsageMeter(): void {
     return
   }
 
-  const bottomTray = userMenuButton.closest(SIDEBAR_BOTTOM_TRAY_SELECTOR)
-  if (!bottomTray) {
+  const accountFooter = userMenuButton.closest(SIDEBAR_ACCOUNT_FOOTER_SELECTOR)
+  if (!accountFooter) {
     // Warned once: this runs on every DOM mutation.
-    if (!hasWarnedMissingTray) {
-      hasWarnedMissingTray = true
-      console.warn('[claude-ai-enhancer] The account button is outside the sidebar\'s bottom tray, not adding usage')
+    if (!hasWarnedMissingFooter) {
+      hasWarnedMissingFooter = true
+      console.warn('[claude-ai-enhancer] The account button is outside the sidebar\'s account footer, not adding usage')
     }
     return
   }
 
   // Already in place means the meter is hidden for another reason; moving it again would only loop the observer.
-  if (bottomTray.previousElementSibling === meter) {
+  if (accountFooter.previousElementSibling === meter) {
     return
   }
 
-  bottomTray.before(meter)
+  accountFooter.before(meter)
   if (state.name === 'idle') {
     void refreshUsage()
   }

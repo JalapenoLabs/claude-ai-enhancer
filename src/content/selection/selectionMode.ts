@@ -23,7 +23,7 @@ const POINTER_ICON = `
     1.435l-1.579 6.126a.5.5 0 0 1-.947.063z" />
 </svg>`
 
-let hasWarnedMissingIconButton = false
+let hasLoggedMissingIconButton = false
 
 /**
  * Selection mode turns clicks on conversation links into select/deselect instead of navigation.
@@ -60,10 +60,11 @@ export function ensureSelectionDom(): void {
     if (iconButton) {
       appSwitch.before(createToggle(iconButton))
     }
-    else if (!hasWarnedMissingIconButton) {
-      // Warned once: this runs on every DOM mutation.
-      hasWarnedMissingIconButton = true
-      console.warn('[claude-ai-enhancer] No icon button to mirror, not adding the multi-select toggle')
+    else if (!hasLoggedMissingIconButton) {
+      // The newer shell renders its switcher a moment before any icon button, so this is expected while a page
+      // boots. Logged once at debug level, since this runs on every DOM mutation.
+      hasLoggedMissingIconButton = true
+      console.debug('[claude-ai-enhancer] No icon button to mirror yet, not adding the multi-select toggle')
     }
   }
 
@@ -133,13 +134,15 @@ function syncSelectionDom() {
     document.documentElement.toggleAttribute(SELECTING_ATTRIBUTE, isActive)
   }
 
-  // The label doubles as the tooltip text (content.css renders it from aria-label).
+  // The label doubles as the tooltip. claude.ai draws a tooltip for any element carrying data-tip, in every sidebar
+  // shell, in the top layer where the sidebar cannot clip or cover it.
   const toggleLabel = isActive
     ? t('selection.exitToggle')
     : t('selection.enterToggle')
   for (const toggle of document.querySelectorAll(`.${TOGGLE_CLASS}`)) {
     if (toggle.getAttribute('aria-label') !== toggleLabel) {
       toggle.setAttribute('aria-label', toggleLabel)
+      toggle.setAttribute('data-tip', toggleLabel)
       toggle.setAttribute('aria-pressed', String(isActive))
     }
   }

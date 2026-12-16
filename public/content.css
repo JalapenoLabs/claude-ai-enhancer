@@ -4,14 +4,16 @@
  * Every selector is prefixed `claude-ai-enhancer` (DOM_PREFIX in src/constants.ts).
  */
 
-/* The multi-select toggle mirrors claude.ai's icon buttons; only its pressed state and tooltip are ours. */
+/* The multi-select toggle mirrors claude.ai's icon buttons; only its pressed state is ours. */
 .claude-ai-enhancer-select-toggle[aria-pressed="true"] {
   color: hsl(var(--_brand-clay, 15 63% 60%));
   background: hsl(var(--_brand-clay, 15 63% 60%) / 16%);
 }
 
-/* Tooltips, drawn in inverted theme colors. The rules after this one set each tooltip's text and placement. */
-.claude-ai-enhancer-select-toggle::after,
+/*
+ * Tooltips, drawn in inverted theme colors. The rules after this one set each tooltip's text and placement.
+ * The multi-select toggle has none here: claude.ai draws its tooltip from data-tip.
+ */
 .claude-ai-enhancer-usage-row[data-tooltip]::after {
   position: absolute;
   z-index: 50;
@@ -25,18 +27,6 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity 120ms ease-out;
-}
-
-.claude-ai-enhancer-select-toggle::after {
-  content: attr(aria-label);
-  top: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.claude-ai-enhancer-select-toggle:hover::after,
-.claude-ai-enhancer-select-toggle:focus-visible::after {
-  opacity: 1;
 }
 
 /* While selecting, conversation links read as toggles rather than navigation. */

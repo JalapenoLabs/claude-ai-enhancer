@@ -34,10 +34,13 @@ GET /api/organizations/{organizationId}/usage
 
 ## Page integration
 
-- The account button (`USER_MENU_SELECTOR`, the `user-menu-button` test id) sits in a horizontal footer row
-  (`.df-footer-row`) inside the sidebar's bottom tray (`SIDEBAR_BOTTOM_TRAY_SELECTOR`, `.df-bottom-tray`), which is
-  an item of the sidebar's column. The meter is inserted just before that tray, so it stacks above the account row.
-  If the account button is ever found outside a tray, that is warned once and no meter is added.
+- The account button (`USER_MENU_SELECTOR`, the `user-menu-button` test id) sits in the sidebar's account footer
+  (`SIDEBAR_ACCOUNT_FOOTER_SELECTOR`), an item of the sidebar's column. In the older shell that is the bottom tray
+  (`.df-bottom-tray`) around a horizontal row (`.df-footer-row`); in the newer one it is a `<footer>` straight in the
+  sidebar (`[data-testid="sidebar"] > footer`), which is itself the row. The newer footer is matched by its place,
+  because it gains its `data-sidebar-account` mark only once the account has loaded, and the older shell puts that
+  mark on a div inside its row. The meter is inserted just before the footer, so it stacks above the account row.
+  If the account button is ever found outside a footer, that is warned once and no meter is added.
 - The meter is re-attached after React re-renders the sidebar, and polls only while it is on the page.
 - claude.ai keeps the inactive app's sidebar (Chat or Code) mounted but hidden, so the meter goes to the account
   button that is visible, and moves when the visible sidebar changes.

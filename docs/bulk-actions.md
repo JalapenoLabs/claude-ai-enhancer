@@ -45,8 +45,12 @@ entry parses link pathnames into API ids and maps each `BulkAction` to its API c
 
 ## Page integration
 
-- The toggle is inserted before `.df-app-switch` and mirrors one of claude.ai's ghost icon buttons
-  (`createMirroredButton`), so it matches the header's styling. Its tooltip is CSS, rendered from `aria-label`.
+- The toggle is inserted before the Chat/Code switcher (`APP_SWITCH_SELECTOR`: `.df-app-switch` in the older shell,
+  `[data-compact-mode-switcher]` in the newer one) and mirrors one of claude.ai's ghost icon buttons
+  (`createMirroredButton`), so it matches the sidebar's styling. The newer shell renders its switcher a moment before
+  any icon button, so the toggle follows on a later DOM change, and the gap is logged once at debug level.
+- The toggle carries its label in both `aria-label` and `data-tip`. claude.ai draws a tooltip for any element with
+  `data-tip`, in every shell, in the top layer, where the sidebar can neither clip nor cover it.
 - The action bar uses inverted theme colors (`--cds-text-primary` background) so it stands apart from the page, and
   sits at the top so it never covers the message composer.
 - A capture-phase click listener on `document` intercepts selection clicks before React's root listener sees them,

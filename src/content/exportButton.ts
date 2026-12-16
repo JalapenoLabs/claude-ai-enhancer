@@ -5,8 +5,8 @@ import { exportConversation } from '../export/exportConversation'
 // Misc
 import { t } from '../i18n'
 import {
-  ACTIONS_GROUP_SELECTOR,
   CHAT_PATH_PATTERN,
+  CONVERSATION_TOOLBAR_SELECTOR,
   EXPORT_BUTTON_TEST_ID,
   EXPORT_FAILURE_DISPLAY_MS,
   SHARE_BUTTON_SELECTOR,
@@ -19,32 +19,34 @@ const DOWNLOAD_ICON = `
   <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" />
 </svg>`
 
-let hasLoggedShareOutsideGroup = false
+let hasLoggedShareOutsideToolbar = false
 
 /**
  * Places an Export button immediately left of the conversation's Share button. Safe to call on
  * every DOM mutation: it does nothing when that Share button is absent or Export already exists.
  */
 export function ensureExportButton(): void {
-  if (document.querySelector(`${ACTIONS_GROUP_SELECTOR} [data-testid="${EXPORT_BUTTON_TEST_ID}"]`)) {
+  if (document.querySelector(`${CONVERSATION_TOOLBAR_SELECTOR} [data-testid="${EXPORT_BUTTON_TEST_ID}"]`)) {
     return
   }
 
-  // Only the conversation's own Share button sits in the toolbar's actions group. Other Share
-  // buttons on the page, such as an open artifact's, are left alone.
-  const shareButton = document.querySelector<HTMLButtonElement>(`${ACTIONS_GROUP_SELECTOR} ${SHARE_BUTTON_SELECTOR}`)
+  // Only the conversation's own Share button sits in its toolbar. Other Share buttons on the page,
+  // such as an open artifact's, are left alone.
+  const shareButton = document.querySelector<HTMLButtonElement>(
+    `${CONVERSATION_TOOLBAR_SELECTOR} ${SHARE_BUTTON_SELECTOR}`,
+  )
   if (!shareButton) {
-    // A Share button with no actions group around it is either someone else's or a sign claude.ai renamed the
-    // group. Logged once at debug level, since this runs on every DOM mutation.
-    if (!hasLoggedShareOutsideGroup && document.querySelector(SHARE_BUTTON_SELECTOR)) {
-      hasLoggedShareOutsideGroup = true
-      console.debug('[claude-ai-enhancer] Share button found outside any actions group, not adding Export')
+    // A Share button outside the conversation's toolbar is either someone else's or a sign claude.ai renamed the
+    // toolbar. Logged once at debug level, since this runs on every DOM mutation.
+    if (!hasLoggedShareOutsideToolbar && document.querySelector(SHARE_BUTTON_SELECTOR)) {
+      hasLoggedShareOutsideToolbar = true
+      console.debug('[claude-ai-enhancer] Share button found outside the conversation toolbar, not adding Export')
     }
     return
   }
 
-  // Share is wrapped in a few spans; the Export button becomes a sibling of the outermost one.
-  shareButton.closest(`${ACTIONS_GROUP_SELECTOR} > *`)?.before(createExportButton(shareButton))
+  // Share may be wrapped in a few spans; the Export button becomes a sibling of the outermost one.
+  shareButton.closest(`${CONVERSATION_TOOLBAR_SELECTOR} > *`)?.before(createExportButton(shareButton))
   console.debug('[claude-ai-enhancer] Export button added')
 }
 

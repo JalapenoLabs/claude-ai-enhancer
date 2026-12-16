@@ -4,19 +4,32 @@ import type { Mock } from 'vitest'
 // Core
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-// The foot of claude.ai's sidebar as it rendered on 2026-12-15: the account button sits in a horizontal
-// footer row, inside a bottom tray that is an item of the sidebar's column.
+// The foot of claude.ai's sidebar in the older shell as it rendered on 2026-12-15: the account button sits in a
+// horizontal footer row, inside a bottom tray that is an item of the sidebar's column. The div around the button is
+// marked data-sidebar-account too, which the newer shell puts on its footer.
 const SIDEBAR_FOOT = `
   <aside class="dframe-sidebar">
     <div data-testid="sidebar" class="dframe-sidebar-body"></div>
     <div id="bottom-tray" class="df-bottom-tray">
       <div class="df-footer-row">
-        <div class="min-w-0 flex-1">
+        <div class="min-w-0 flex-1" data-sidebar-account="">
           <button data-testid="user-menu-button" class="df-user-menu-btn">Alex Navarro · Max</button>
         </div>
       </div>
     </div>
   </aside>`
+
+// The newer shell's sidebar as it rendered on 2026-12-15: the account button sits straight in a footer that is an
+// item of the sidebar's column, with no bottom tray.
+const NEWER_SIDEBAR = `
+  <div data-testid="sidebar" class="dframe-sidebar">
+    <header data-sidebar-top-bar=""></header>
+    <nav class="dframe-sidebar-body"></nav>
+    <footer id="account-footer" data-sidebar-account="">
+      <button data-testid="user-menu-button" class="shell-button">Alex Navarro · Team</button>
+      <a class="shell-button" aria-label="Get apps and extensions" href="/downloads"></a>
+    </footer>
+  </div>`
 
 const USAGE = {
   five_hour: { utilization: 37.4, resets_at: '2026-12-15T23:00:00Z' },
@@ -80,6 +93,27 @@ describe('ensureUsageMeter', () => {
     expect(sevenDay?.dataset.level).toBe('danger')
   })
 
+  it<Context>('sits just above the newer shell\'s account footer, outside the row it is', async (context) => {
+    context.getUsage.mockResolvedValue(USAGE)
+    document.body.innerHTML = NEWER_SIDEBAR
+    context.ensureUsageMeter()
+
+    expect(document.getElementById('account-footer')?.previousElementSibling).toBe(getMeter())
+    expect(document.querySelector('footer [data-testid="claude-ai-enhancer-usage"]')).toBeNull()
+    await vi.waitFor(() => expect(getRows()[0]?.textContent).toBe('5h37%'))
+  })
+
+  // Regression: for its first moments the newer footer lacks its data-sidebar-account mark, and the meter warned that
+  // the account button was outside any footer on every page load.
+  it<Context>('finds the newer shell\'s footer before it is marked as the account\'s', (context) => {
+    context.getUsage.mockResolvedValue(USAGE)
+    document.body.innerHTML = NEWER_SIDEBAR.replace(' data-sidebar-account=""', '')
+    context.ensureUsageMeter()
+
+    expect(document.getElementById('account-footer')?.previousElementSibling).toBe(getMeter())
+    expect(console.warn).not.toHaveBeenCalled()
+  })
+
   it<Context>('re-attaches after a re-render without loading usage again', async (context) => {
     context.getUsage.mockResolvedValue(USAGE)
     context.ensureUsageMeter()
@@ -128,7 +162,7 @@ describe('ensureUsageMeter', () => {
     expect(console.warn).not.toHaveBeenCalled()
   })
 
-  it<Context>('warns once when the account button has no bottom tray around it', (context) => {
+  it<Context>('warns once when the account button has no account footer around it', (context) => {
     document.body.innerHTML = '<aside><button data-testid="user-menu-button">Alex Navarro</button></aside>'
     context.ensureUsageMeter()
     context.ensureUsageMeter()
