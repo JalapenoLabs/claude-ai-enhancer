@@ -48,6 +48,9 @@ differs between them lists both. The extension mirrors claude.ai's own buttons r
 (`createMirroredButton`), in either anatomy: the layered `cds-btn` (a background span and a content span) or the newer
 flat `shell-button` (icon and label straight inside).
 
+A third sidebar (`nav.kf-nav`) is served to some personal plans. Its account button is `[data-kohlrabi-account]`, with
+no `user-menu-button` test id, so the usage meter does not appear there yet; the multi-select toggle and Export work.
+
 A `MutationObserver` on `document.body`, throttled to one check per animation frame, re-attaches injected UI
 because claude.ai re-renders its toolbar on every in-app navigation. Injection is idempotent, keyed by a
 `data-testid` on the injected element.

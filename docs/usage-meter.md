@@ -41,6 +41,7 @@ GET /api/organizations/{organizationId}/usage
   because it gains its `data-sidebar-account` mark only once the account has loaded, and the older shell puts that
   mark on a div inside its row. The meter is inserted just before the footer, so it stacks above the account row.
   If the account button is ever found outside a footer, that is warned once and no meter is added.
+- The third sidebar some personal plans get (`nav.kf-nav`) has no `user-menu-button`, so no meter appears there yet.
 - The meter is re-attached after React re-renders the sidebar, and polls only while it is on the page.
 - claude.ai keeps the inactive app's sidebar (Chat or Code) mounted but hidden, so the meter goes to the account
   button that is visible, and moves when the visible sidebar changes.
